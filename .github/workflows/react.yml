@@ -1,20 +1,16 @@
 name: react
 
-on:
-  push:
-    branches:
-      - main
-  pull_request:
+on: push
 
-permissions:  
+permissions:
   contents: read
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     strategy:
       matrix:
-        node: [ '14' ]
+        node: ['14']
     name: React UI test on Node ${{ matrix.node }}
     steps:
       - name: Checkout code

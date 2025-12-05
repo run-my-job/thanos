@@ -1,18 +1,13 @@
 name: go
 
-on:
-  push:
-    branches:
-      - main
-    tags:
-  pull_request:
+on: push
 
-permissions:  
+permissions:
   contents: read
 
 jobs:
   unit:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     name: Thanos unit tests
     env:
       THANOS_TEST_OBJSTORE_SKIP: GCS,S3,AZURE,COS,ALIYUNOSS,BOS,OCI,OBS,SWIFT
@@ -44,7 +39,7 @@ jobs:
         run: make test
 
   cross-build-check:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     name: Go build for different platforms
     env:
       GOBIN: /tmp/.bin
@@ -71,34 +66,34 @@ jobs:
         run: make crossbuild
 
   build-stringlabels:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     name: Go build with -tags=stringlabels
     env:
       GOBIN: /tmp/.bin
     steps:
-    - name: Checkout code
-      uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+      - name: Checkout code
+        uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
 
-    - name: Install Go
-      uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2
-      with:
-        go-version: 1.24.x
+      - name: Install Go
+        uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2
+        with:
+          go-version: 1.24.x
 
-    - uses: actions/cache@0c907a75c2c80ebcb7f088228285e798b750cf8f # v4.2.1
-      with:
-        path: |
-          ~/.cache/go-build
-          ~/.cache/golangci-lint
-          ~/go/pkg/mod
-        key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
-        restore-keys: |
-          ${{ runner.os }}-go-
+      - uses: actions/cache@0c907a75c2c80ebcb7f088228285e798b750cf8f # v4.2.1
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/.cache/golangci-lint
+            ~/go/pkg/mod
+          key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
+          restore-keys: |
+            ${{ runner.os }}-go-
 
-    - name: Cross build check
-      run: go build -tags=stringlabels ./cmd/thanos
+      - name: Cross build check
+        run: go build -tags=stringlabels ./cmd/thanos
 
   lint:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     name: Linters (Static Analysis) for Go
     env:
       GOBIN: /tmp/.bin
@@ -128,7 +123,7 @@ jobs:
         run: make go-lint
 
   codespell:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     name: Check misspelled words
     steps:
       - name: Checkout code
@@ -138,8 +133,10 @@ jobs:
         with:
           check_filenames: false
           check_hidden: true
-          skip: ./pkg/ui/*,./pkg/store/6545postingsrepro,./internal/*,./mixin/vendor/*,./.bingo/*,go.mod,go.sum
-          ignore_words_list: intrumentation,mmaped,nd,ot,re-use,ser,serie,sme,sudu,tast,te,ans
+          skip: 
+            ./pkg/ui/*,./pkg/store/6545postingsrepro,./internal/*,./mixin/vendor/*,./.bingo/*,go.mod,go.sum
+          ignore_words_list: 
+            intrumentation,mmaped,nd,ot,re-use,ser,serie,sme,sudu,tast,te,ans
 
   e2e:
     strategy:
@@ -147,7 +144,7 @@ jobs:
       matrix:
         parallelism: [8]
         index: [0, 1, 2, 3, 4, 5, 6, 7]
-    runs-on: ubuntu-24.04
+    runs-on: puzl-ubuntu-24.04
     name: Thanos end-to-end tests
     env:
       GOBIN: /tmp/.bin
@@ -169,4 +166,5 @@ jobs:
           key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
 
       - name: Run e2e docker-based tests
-        run: make test-e2e GH_PARALLEL=${{ matrix.parallelism }} GH_INDEX=${{ matrix.index }}
+        run: make test-e2e GH_PARALLEL=${{ matrix.parallelism }} GH_INDEX=${{ 
+          matrix.index }}

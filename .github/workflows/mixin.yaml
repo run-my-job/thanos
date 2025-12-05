@@ -1,17 +1,13 @@
 name: mixin
 
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+on: push
 
-permissions:  
+permissions:
   contents: read
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
@@ -28,7 +24,7 @@ jobs:
         run: make check-examples
 
   lint:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     name: Linters (Static Analysis) for Jsonnet (mixin)
     steps:
       - name: Checkout code
